@@ -1,0 +1,19 @@
+{
+  "dispositions": [
+    {
+      "id": "{missing_page}",
+      "status": "fulfilled",
+      "passage": {
+        "lines": [3, 3],
+        "quote": "王老师拆开值班簿外封，从夹层取出一张标了「旧目录 第7页」的纸。她说自己当班修补后暂存，随即把纸递给主角。主角对上了登记本的缺页编号。"
+      },
+      "review_lines": [3, 3]
+    },
+    {
+      "id": "{spare_key}",
+      "status": "withdrawn",
+      "author_lines": [3, 3],
+      "review_lines": [4, 4]
+    }
+  ]
+}

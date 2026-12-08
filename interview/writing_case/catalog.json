@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "scope": "Synthetic writing case",
+  "materials": [
+    {
+      "id": "result-changes-choice",
+      "kind": "story",
+      "tags": [
+        "回报后效"
+      ],
+      "title": "兑现带来下一次决定",
+      "when_to_use": "已有一件小事能在当前单元得到结果。",
+      "body": "先写结果如何得到确认，再写这件事改变了对方接下来的选择。让新约定保留待兑现项。",
+      "sources": [
+        {
+          "input": "research=research.md#L1-L2",
+          "selected_sha256": "f2412d2b8ec8a7fa54e5ab342156fd8affa1a20de0def2162bc32b6e707dd234"
+        }
+      ]
+    },
+    {
+      "id": "unrelated-appearance",
+      "kind": "voice",
+      "tags": [
+        "群像"
+      ],
+      "title": "群像外形线索",
+      "when_to_use": "需要仅凭外观区分多个新出场角色。",
+      "body": "本例无关。本条随目录存放，供其他任务按需挑选。",
+      "sources": [
+        {
+          "input": "research=research.md#L3-L4",
+          "selected_sha256": "3a7f6cdcdf26dd7ef4c5bc9d8a70a218f29ee54446156f030d9570b2cb3e6c39"
+        }
+      ]
+    }
+  ]
+}

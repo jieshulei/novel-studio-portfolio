@@ -1,0 +1,7 @@
+{
+  "plan": "分别核对 V2 确认规格与评审中的开放事项。\n",
+  "draft": "# 秋季拍摄练习交接草稿\n\n- 封面一张，16:9。来源 brief-v2.md。\n- 静态配图三张，误填 V1 的 1:1。\n",
+  "review": "DECISION: REVISE\nbrief-v2.md 已确认配图为 4:5。初稿遗漏纪要里的授权范围和渠道负责人待确认事项。\n",
+  "revision": "# 秋季拍摄练习交接修订稿\n\n- 封面一张，16:9。来源 brief-v2.md。\n- 静态配图三张，4:5。来源 brief-v2.md。\n- 图片素材授权范围待确认。来源 review-notes.md。\n",
+  "final-review": "DECISION: REVISE\n配图比例已修正，授权待办已经补入。修订稿仍遗漏 review-notes.md 要求的渠道负责人待办。\n"
+}
