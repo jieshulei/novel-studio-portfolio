@@ -14,6 +14,10 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent / "SKILL" / "fanqie-fiction-studio" / "scripts"
 SELECTED_METHOD = "result-changes-choice"
 
+sys.path.insert(0, str(TOOLS))
+import studio_auto
+import studio_run
+
 
 def invoke(script, cwd, *args, structured=True):
     """Call the existing CLI using paths resolved inside the sample."""
@@ -22,6 +26,39 @@ def invoke(script, cwd, *args, structured=True):
     if result.returncode:
         raise ValueError(f"{script}: {(result.stderr or result.stdout).strip()}")
     return json.loads(result.stdout) if structured else None
+
+
+def run_writing_stages(run_dir, packet, fixtures):
+    responses = {
+        "plan": "plan.md",
+        "draft": "without-follow-up.md",
+        "review": "request-revision.md",
+        "revision": "with-follow-up.md",
+        "final-review": "final-review.md",
+    }
+    stages = []
+
+    def respond(stage, _prompt, response, _effort, _timeout):
+        shutil.copyfile(fixtures / responses[stage], response)
+        stages.append(stage)
+
+    paused = studio_auto.run_auto(run_dir, packet, stop_after="draft", stage_transport=respond)
+    if paused["status"] != "paused" or paused.get("stage") != "review":
+        raise studio_run.StudioError("预计在草稿落盘后暂停，等待审读。")
+    before_resume = stages.copy()
+    stages.clear()
+    ready = studio_auto.run_auto(run_dir, packet, stage_transport=respond)
+    if ready["status"] != "candidate_ready" or ready.get("source_stage") != "revision":
+        raise studio_run.StudioError("预计初审请求修改、终审通过，再从修订生成候选。")
+    candidate = Path(ready["candidate"])
+    return candidate, {
+        "response_source": "fixtures",
+        "paused_before": paused["stage"],
+        "stages_before_pause": before_resume,
+        "stages_after_resume": stages,
+        "candidate_from": ready["source_stage"],
+        "candidate_sha256": studio_run.digest(candidate.read_bytes()),
+    }
 
 
 def replay(output):
@@ -41,10 +78,11 @@ def replay(output):
     if not prepared["source_check"]["ok"]:
         raise ValueError("组包来源已变化。请用新的样例目录重跑。")
 
-    draft = fixtures / "with-follow-up.md"
+    run_dir = output / "run"
+    draft, automation = run_writing_stages(run_dir, packet, fixtures)
     blind = output / "02-compare"
     invoke("compare_drafts.py", fixtures, "prepare", "--task", packet, "--draft", draft,
-           "--draft", fixtures / "without-follow-up.md", "--out", blind, structured=False)
+           "--draft", run_dir / studio_run.STAGE_FILES["draft"], "--out", blind, structured=False)
     invoke("compare_drafts.py", fixtures, "verify", blind, structured=False)
 
     review = fixtures / "review.md"
@@ -67,6 +105,7 @@ def replay(output):
     result = {
         "mode": "offline_fixture_replay",
         "model_calls": 0,
+        "automation": automation,
         "first_input": packet.relative_to(output).as_posix(),
         "research_candidates": [item["id"] for item in suggestions["candidates"]],
         "research_selected": [item["material"] for item in prepared["selected"] if "material" in item],

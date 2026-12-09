@@ -54,6 +54,24 @@ class ContinuityReplayTest(unittest.TestCase):
         self.assertIn(old["origin"]["handoff_sha256"], packet)
         self.assertTrue(self.report["next_source_check"])
 
+    def test_resumed_revision_reaches_blind_comparison_and_archive(self):
+        seed = self.output / "01-writing"
+        report = read_json(seed / "report.json")
+        automation = report["automation"]
+        self.assertEqual(automation["paused_before"], "review")
+        self.assertEqual(automation["stages_before_pause"], ["plan", "draft"])
+        self.assertEqual(automation["stages_after_resume"], ["review", "revision", "final-review"])
+        self.assertEqual(automation["candidate_from"], "revision")
+        self.assertEqual(report["model_calls"], 0)
+        self.assertEqual(report["anonymous_drafts"], 2)
+        run = seed / "run"
+        candidate = (run / "candidate.md").read_bytes()
+        self.assertEqual(candidate, (run / "revision.md").read_bytes())
+        self.assertNotEqual(candidate, (run / "draft.md").read_bytes())
+        self.assertEqual(candidate, (self.archive / "unit-0001/candidate.md").read_bytes())
+        variants = list((seed / report["blind_read_dir"]).glob("候选*.md"))
+        self.assertTrue(any(candidate == variant.read_bytes() for variant in variants))
+
     def test_closures_keep_draft_and_author_evidence_separate(self):
         closed = read_json(self.archive / "unit-0003/continuity.json")["dispositions"]
         fulfilled, withdrawn = closed
