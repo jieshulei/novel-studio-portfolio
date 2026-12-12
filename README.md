@@ -1,6 +1,14 @@
 # Novel Studio
 
-**把长篇小说的一次委托推进到有来源、可续跑、可审读的候选稿。**
+**长篇创作 Agent 工作流，从一次委托到可接续的候选稿。**
+
+一台收音机修好了，店主答应下次开柜。换人续写时，新稿却忘了这条约定。工作台让你修改交接清单，观察系统何时补回原文、何时选入经验、何时因缺少证据暂停。
+
+[下载单文件演示](https://github.com/jieshulei/novel-studio-portfolio/raw/refs/heads/main/workbench/index.html) · [下载源码 ZIP](https://github.com/jieshulei/novel-studio-portfolio/archive/refs/heads/main.zip) · [运行说明](workbench/README.md)
+
+下载 HTML 后用浏览器打开。解压源码后运行 `python workbench/studio.py` 可现场重跑 Python 校验。演示使用合成材料与固定模型响应，无需密钥。历史试写中一次真实 CLI 委托交付过三章候选，推荐稿后来又做了事件重构。
+
+![从收齐工具到约好再来，审读意见与修订前后对照](docs/workbench.png)
 
 这是从实际网文创作中长出来的 AI Agent 工作流。换模型、换会话和改稿时，作者需要交给下一轮的是现行前文、这本书的目标、已经兑现的事和仍值得读者期待的事。Novel Studio 将这些资料按任务组包，用 Python 编排写作与审读，并保留能追查的过程记录。
 
@@ -50,6 +58,7 @@ python3 -B -X utf8 interview/continuity_replay.py "interview/runs/studio-demo"
 ```bash
 python3 -B -X utf8 -m unittest discover -s SKILL/fanqie-fiction-studio/scripts
 python3 -B -X utf8 -m unittest discover -s interview
+python3 -B -X utf8 -m unittest discover -s workbench
 ```
 
 [核心源码](SKILL/fanqie-fiction-studio/scripts/) · [阶段续跑与资料换版](interview/README.md)
