@@ -1,5 +1,5 @@
 let data=DATA,page=0,historyLog=[],epoch=0;
-const $=id=>document.getElementById(id),live=!!document.querySelector('meta[name=local-api]'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['创作回放','跨章记忆','审读分流','项目实测'];
+const $=id=>document.getElementById(id),live=!!document.querySelector('meta[name=local-api]'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['创作回放','跨章记忆','人工分流','项目实测','模型审读'];
 $('mode').textContent=live?'本机 Python · 可重新执行':'离线快照 · 可交互回放';
 const button=(name,n)=>'<button class="primary" onclick="go('+n+')">'+name+'　→</button>';
 const grid=(a,b)=>'<div class="grid"><div class="paper">'+a+'</div><aside>'+b+'</aside></div>';
@@ -19,6 +19,7 @@ function go(n){
  epoch++;page=n;$('status').textContent='';
  document.querySelector('nav').innerHTML=names.map((x,i)=>'<button class="'+(i===n?'active':'')+'" aria-pressed="'+(i===n)+'" onclick="go('+i+')">'+x+'</button>').join('');
  const {material:m,auto:a,report:r,raw}=data,o=r.same_omission,item=o.item;
+ if(n===4)reviewPage();
  if(n===0){
  const story=t=>esc(t).replaceAll('- ','');
  $('screen').innerHTML=grid(
@@ -39,7 +40,7 @@ return ()=>{historyLog.push({text,claim,result:z});$('merged').innerHTML='<hr>'+
  }
  if(n===2){
  $('screen').innerHTML=grid('<span class="kicker">策略试验　 /　 人工诊断</span><h2>同一份初稿，下一步做什么？</h2><p>由审读者给出问题类型，规则选择材料或暂停。反馈只进入本次委托。</p><label>审读结论<select id="tag"><option value="plot">缺少新的选择 → 重新构思</option><option value="fact">前后矛盾 → 回读作品事实</option><option value="style">未留下期待 → 选取写作经验</option><option value="missing">缺少依据 → 暂停补证</option><option value="keep">原稿可用 → 保留候选</option></select></label><label>本轮反馈<textarea id="note" maxlength="400">店主为什么愿意再让主角来一次？</textarea></label><button class="primary" id="route">'+(live?'重新组装并执行':'预览分流结果')+'</button><hr><small>前三条路径选入不同材料后使用相同的五阶段样例，后两条直接停止。模型响应固定，无法据此判断新反馈是否改善了文笔。</small>',
- '<span class="kicker">下一轮委托</span><div id="packet" aria-live="polite">执行后可核对所选材料和反馈。</div><hr>'+button('查看真实项目记录',3));
+ '<span class="kicker">下一轮委托</span><div id="packet" aria-live="polite">执行后可核对所选材料和反馈。</div><hr>'+button('试用模型审读',4));
  $('route').onclick=()=>run($('route'),async()=>{
  const tag=$('tag').value,note=$('note').value,source={plot:'研究原段 · 让小结果促使另一个人作出新的决定。',fact:'现行前文 · 收音机仍待修好，店主尚未承诺开柜。',style:'LL-001 · 保留还值得看的事，未确认的盒号留待下一次。',missing:'缺少原文，暂停补证。',keep:'保留候选，等待作者采用。'}[tag];
  const z=live?await api('route',{tag,note}):{trace:['离线预览',$('tag').selectedOptions[0].text],packet:source+(tag==='missing'?'':'\n'+note)};

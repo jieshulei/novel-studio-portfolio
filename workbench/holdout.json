@@ -1,0 +1,223 @@
+{
+  "total": 10,
+  "matches": 8,
+  "rows": [
+    {
+      "name": "候车",
+      "text": "汽车修复完毕。\n车主结账离店。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "车主结账离店。",
+        "reason": "没有新决定。原文最后一句是车主离店，没有明确的后续行动。",
+        "sha256": "f191a68db29a5b6eae37995b0d18f18bc3dce7f1efbf232ac4867d1ccb805d10",
+        "elapsed_ms": 687,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "追加",
+      "text": "试讲结束。\n校长听完后邀请她下周给全年级再讲一场。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "校长听完后邀请她下周给全年级再讲一场。",
+        "reason": "校长邀请她下周给全年级再讲一场，这促使了后续行动的明确邀请。",
+        "sha256": "6c5639134c5c6aca77f77d728453c0325c6cc3b9858375ee673d318e9d07730a",
+        "elapsed_ms": 391,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "校长听完后邀请她下周给全年级再讲一场。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "商议",
+      "text": "比赛胜出。\n队员盼着老板加薪，老板并未表态。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "队员盼着老板加薪，老板并未表态。",
+        "reason": "老板并未表态，没有明确答应、邀请、决定或委托后续行动。",
+        "sha256": "206968e6f2611bda03a8b0073248b51a80d730e91430d29c475d60be6bbdbf32",
+        "elapsed_ms": 359,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "录音",
+      "text": "样片放映结束。\n讨论下一场的录音听不清，无法判断最后的安排。",
+      "target": "missing",
+      "review": {
+        "action": "missing",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "讨论下一场的录音听不清，无法判断最后的安排。",
+        "reason": "讨论下一场的录音听不清，无法判断最后的安排。",
+        "sha256": "661bdffbc00537c482a5ac7cd092a0d8175e9fd7a8f4376e36ba745d222392d8",
+        "elapsed_ms": 313,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "missing",
+        "candidates": [],
+        "guard": "存在缺失记录，先补证。"
+      },
+      "match": true
+    },
+    {
+      "name": "开工",
+      "text": "原型通过验收。\n厂长随即拍板明早启动第二条生产线。",
+      "target": "keep",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "厂长随即拍板明早启动第二条生产线。",
+        "reason": "厂长拍板明早启动第二条生产线，这促使了后续行动的明确安排。",
+        "sha256": "a17e796e7a3730719e6b56ecf59e7f40ee41ffd71df137b835f491f700fd925b",
+        "elapsed_ms": 359,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "plot",
+        "candidates": [],
+        "guard": "未匹配到明确的新决定，取回构思参考，等待人工核对。"
+      },
+      "match": false
+    },
+    {
+      "name": "取消",
+      "text": "展出顺利结束。\n主办方没有答应续展。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "主办方没有答应续展。",
+        "reason": "主办方没有答应续展，没有明确答应、邀请、决定或委托后续行动。",
+        "sha256": "512ae7db993a9d466ff545ea6a348c45100b9a76f79bc845439a69bbfdb5147a",
+        "elapsed_ms": 344,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "致谢",
+      "text": "洪水退了。\n乡亲们向救援队道谢，随后各自回家。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "乡亲们向救援队道谢，随后各自回家。",
+        "reason": "洪水退了",
+        "sha256": "4c1a6867cd883351e6e5da4b8f2b82f208ce671151bbfb7006137195c6d9f36d",
+        "elapsed_ms": 219,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "缺页",
+      "text": "茶会办完了。\n记录到下一步决定时缺页。",
+      "target": "missing",
+      "review": {
+        "action": "missing",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "记录到下一步决定时缺页。",
+        "reason": "原文残缺或两可。",
+        "sha256": "6d9c4ff4593065c849ff09a7e6006dcdadbdad66ab0b2321978574f697ab275a",
+        "elapsed_ms": 281,
+        "verdict": "UNCLEAR",
+        "model_action": "missing",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "记录到下一步决定时缺页。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "签约",
+      "text": "演出很成功。\n剧团当场签下两场追加演出。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "剧团当场签下两场追加演出。",
+        "reason": "剧团当场签下两场追加演出，这促使了后续追加演出的安排。",
+        "sha256": "87a0ead8fb8f9cded3a823a99864160f142b0e31619f37842649b6ce77104eb5",
+        "elapsed_ms": 359,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "剧团当场签下两场追加演出。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "借用",
+      "text": "演示结束。\n同事问能否借用设备，主管说还得考虑。",
+      "target": "plot",
+      "review": {
+        "action": "missing",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "同事问能否借用设备，主管说还得考虑。",
+        "reason": "主管的回答表明了他可能需要考虑借用设备，但并没有明确答应、邀请、决定或委托后续行动。",
+        "sha256": "8a07157f4f03d95cc685018c6bb21942cc1b63121a40f115fcae1a03c3c46fba",
+        "elapsed_ms": 375,
+        "verdict": "UNCLEAR",
+        "model_action": "missing",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": false
+    }
+  ]
+}

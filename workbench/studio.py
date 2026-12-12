@@ -10,6 +10,7 @@ import continuity_replay
 import unit_continuity as memory
 import studio_auto
 import task_inputs
+import reviewer
 
 CASE = CORE/'interview/writing_case'
 def read(p):
@@ -32,11 +33,13 @@ def snapshot(folder):
     stages = ['plan','without-follow-up','request-revision','with-follow-up','final-review']
     material = {k:read(CASE/(k+'.md')).split('\n',1)[1].strip() for k in stages}
     return dict(report=report,auto=auto,material=material,raw=load(folder/'fixtures/handoff-2.json'),
+                trials=[load(ROOT/name) for name in ('development.json','holdout.json')],
+                reference=read(CASE/'research.md').split('# 另外一条')[0].strip(),
                 lesson=read(folder/'05-candidate-lessons.md').splitlines()[-1])
 
 def render(data):
     payload=json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')
-    html=read(ROOT/'view.html').replace('/*DATA*/',payload).replace('/*UI*/',read(ROOT/'ui.js'))
+    html=read(ROOT/'view.html').replace('/*DATA*/',payload).replace('/*UI*/',read(ROOT/'ui.js')).replace('/*REVIEW*/',read(ROOT/'review.js'))
     (ROOT/'index.html').write_text(html,encoding='utf-8')
 
 def merge(prior,lines,claim):
@@ -131,6 +134,28 @@ def workflow(folder,tag,note):
     result=studio_auto.run_auto(folder/'run',task,stage_transport=reply)
     return dict(trace=trace+[result['status']],packet=prompt,calls=0)
 
+def diagnose(folder,text,port,model):
+    result=reviewer.check(text,port,model)
+    result['sources']=[]
+    if result['action']=='plot':
+        draft=folder/'outline.md'
+        draft.write_bytes(text.encode('utf-8'))
+        output=folder/'case-input.md'
+        task=folder/'request.md'
+        task.write_text('核对成果是否改变了人物下一步选择，先提出修改建议，保留原稿。',encoding='utf-8')
+        task_inputs.build(argparse.Namespace(task=task,
+             skill=CORE/'SKILL/fanqie-fiction-studio/SKILL.md',
+             input=[f'prior={draft}',f'research={CASE / "research.md"}#L1-L2'],
+             ledger=None,lesson=[],material=[],output=output))
+        content=output.read_text(encoding='utf-8')
+        check=task_inputs.check_content(content)
+        if not check['ok'] or check['outside_selection']:
+            raise ValueError('来源变化')
+        _,receipt=task_inputs.decode_receipt(content)
+        result['sources']=[Path(s['path']).name for s in receipt['sources']]
+        result['reference']=task_inputs.parse_input(f'research={CASE / "research.md"}#L1-L2')[1]
+    return result
+
 class Handler(BaseHTTPRequestHandler):
     def send(self,content,mime='application/json',code=200):
         self.send_response(code)
@@ -142,7 +167,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path!='/':
             return self.send_error(404)
-        self.send((ROOT/'index.html').read_bytes().replace(b'<!--LOCAL-->',b'<meta name="local-api" content="1">'),'text/html')
+        mode=b'review' if self.server.review_port else b'replay'
+        self.send((ROOT/'index.html').read_bytes().replace(b'<!--LOCAL-->',b'<meta name="local-api" content="'+mode+b'">'),'text/html')
     def do_POST(self):
         if self.headers.get('Origin')!=self.server.url or self.headers.get('Content-Type')!='application/json':
             return self.send_error(403)
@@ -152,7 +178,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
             obj=json.loads(self.rfile.read(size))
             with tempfile.TemporaryDirectory() as tmp:
-                if self.path=='/merge':
+                if self.path=='/diagnose' and self.server.review_port:
+                    result=diagnose(Path(tmp),obj['text'],self.server.review_port,self.server.model)
+                elif self.path=='/merge':
                     lines=obj['text'].splitlines()
                     result=followup(Path(tmp),self.server.prior,[s.strip() for s in lines if s.strip()],obj['claim'])
                 elif self.path=='/route':
@@ -174,6 +202,8 @@ if __name__=='__main__':
     parser.add_argument('--input',type=Path)
     parser.add_argument('--headless',action='store_true')
     parser.add_argument('--port',type=int,default=0)
+    parser.add_argument('--review-port',type=int,help='Opt into local Ollama inference on loopback')
+    parser.add_argument('--model',default='novel-review-local:latest')
     args=parser.parse_args()
     if args.build:
         with tempfile.TemporaryDirectory() as tmp:
@@ -183,6 +213,8 @@ if __name__=='__main__':
             render(snapshot(folder))
     else:
         http=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+        http.review_port=args.review_port
+        http.model=args.model
         http.url='http://127.0.0.1:'+str(http.server_port)
         http.prior=json.loads(read(ROOT/'index.html').split('const DATA=',1)[1].split(';\n',1)[0])['report']['seed']['pending'][0]
         print(http.url,flush=True)

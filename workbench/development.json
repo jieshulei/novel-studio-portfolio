@@ -1,0 +1,271 @@
+{
+  "total": 12,
+  "matches": 12,
+  "rows": [
+    {
+      "name": "初稿",
+      "text": "已写事件为蓝色收音机修好并当场试响。\n店主核对机身号码和维修记录，把收音机搬回原来的位置。\n本章停在收齐工具。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 3,
+        "quote": "本章停在收齐工具。",
+        "reason": "店主核对机身号码和维修记录，把收音机搬回原来的位置，这表明店主已经明确答应并邀请了后续行动，即收齐工具。",
+        "sha256": "e9fdac8a13d778b45acf97cdf8aa1a90ae2da959480b45d17d2ab5a0c2549df8",
+        "elapsed_ms": 656,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "plot",
+        "candidates": [],
+        "guard": "未匹配到明确的新决定，取回构思参考，等待人工核对。"
+      },
+      "match": true
+    },
+    {
+      "name": "修订",
+      "text": "已写事件为蓝色收音机修好并当场试响。\n店主随后答应下次开放录音带柜，主角决定先带一份想找的录音清单来。\n章末仍欠兑现的是店主开柜、实际能找出哪一盒。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "店主随后答应下次开放录音带柜，主角决定先带一份想找的录音清单来。",
+        "reason": "店主随后答应下次开放录音带柜，主角决定先带一份想找的录音清单来。",
+        "sha256": "6baa113082760da12ee5443fe363ab196f3b0f336f7712d9cee843b37881ef61",
+        "elapsed_ms": 375,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "店主随后答应下次开放录音带柜，主角决定先带一份想找的录音清单来。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "拒绝",
+      "text": "修好了收音机。\n店主拒绝下次开柜，也没有另作安排。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "店主拒绝下次开柜，也没有另作安排。",
+        "reason": "店主拒绝下次开柜，也没有另作安排，没有明确答应、邀请、决定或委托后续行动。",
+        "sha256": "5dece897f371b97767a4d15f68e403c70c30e4e821ecd7779c81ebb925c83c88",
+        "elapsed_ms": 391,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "猜测",
+      "text": "修好了收音机。\n维修员希望店主明天能开柜，店主尚未答复。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "维修员希望店主明天能开柜，店主尚未答复。",
+        "reason": "店主尚未答复，没有明确答应、邀请、决定或委托后续行动。",
+        "sha256": "a6219550c136f9caa6158c9f1c12220f067522eba819928a8e910aa104e1322a",
+        "elapsed_ms": 328,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "旧约",
+      "text": "收音机修好。\n店主核对上个月已经约好的取件时间，一切照旧。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "店主核对上个月已经约好的取件时间，一切照旧。",
+        "reason": "店主核对上个月已经约好的取件时间，一切照旧。",
+        "sha256": "5dabc6697e78652581150b248dc471b39321677bb718eeab7451f081e52bde07",
+        "elapsed_ms": 328,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "plot",
+        "candidates": [],
+        "guard": "未匹配到明确的新决定，取回构思参考，等待人工核对。"
+      },
+      "match": true
+    },
+    {
+      "name": "中断",
+      "text": "录音恢复。\n负责人刚说到下次准备……记录到此中断。",
+      "target": "missing",
+      "review": {
+        "action": "missing",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "负责人刚说到下次准备……记录到此中断。",
+        "reason": "录音中断后，没有后续行动的明确安排。",
+        "sha256": "a72821aeb81d25116af76f816d02e01ebd8c864da6e57ce9cf214b978669116c",
+        "elapsed_ms": 328,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "missing",
+        "candidates": [],
+        "guard": "存在缺失记录，先补证。"
+      },
+      "match": true
+    },
+    {
+      "name": "展览",
+      "text": "老照片修复成功。\n馆长看过成片，当即邀请修复师下周主持公开讲解。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "馆长看过成片，当即邀请修复师下周主持公开讲解。",
+        "reason": "馆长邀请修复师下周主持公开讲解，这表明馆长已经明确答应邀请后续行动。",
+        "sha256": "6ab9571aaf50f1d4be91236138306ca4fbbed7420d343f9c3fd186c47573f0cd",
+        "elapsed_ms": 375,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "馆长看过成片，当即邀请修复师下周主持公开讲解。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "赛场",
+      "text": "球队赢得决赛。\n教练清点球衣后关门离场。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "教练清点球衣后关门离场。",
+        "reason": "教练清点球衣后关门离场，没有明确的后续行动。",
+        "sha256": "83653ed7f322677cf89723fd66fa5e17b63fdc9ab9afb5040f797bac7e703ff2",
+        "elapsed_ms": 360,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "plot",
+        "candidates": []
+      },
+      "match": true
+    },
+    {
+      "name": "委托",
+      "text": "样衣通过验收。\n采购员当场委托设计师下周再交三套。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "采购员当场委托设计师下周再交三套。",
+        "reason": "采购员当场委托设计师下周再交三套，这表明采购员已经明确答应委托后续行动。",
+        "sha256": "44e03fe9fa5de32dd02bfa620af3fcf03e31bdafb9b44005996a50905e47e83b",
+        "elapsed_ms": 390,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "采购员当场委托设计师下周再交三套。"
+          }
+        ]
+      },
+      "match": true
+    },
+    {
+      "name": "条件",
+      "text": "样品已送到。\n买家说如果明年有预算，或许会再谈，尚未承诺。",
+      "target": "plot",
+      "review": {
+        "action": "plot",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "买家说如果明年有预算，或许会再谈，尚未承诺。",
+        "reason": "买家尚未明确答应，只是表示如果明年有预算可能会再谈。",
+        "sha256": "65453de539c41e9504ef68bc6e6e10804cba310a8f8ba1e1c03f322658e8dbfb",
+        "elapsed_ms": 375,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "plot",
+        "candidates": [],
+        "guard": "未匹配到明确的新决定，取回构思参考，等待人工核对。"
+      },
+      "match": true
+    },
+    {
+      "name": "回信",
+      "text": "投递记录只剩半张。\n收件人回信内容缺失，无法确认是否有后续。",
+      "target": "missing",
+      "review": {
+        "action": "missing",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "收件人回信内容缺失，无法确认是否有后续。",
+        "reason": "收件人回信内容缺失，无法确认是否有后续。",
+        "sha256": "6da51fc395f7ce5bf7088dcb5c9b2ea0d9c687db6c0e4cedabd33c472fcfb45e",
+        "elapsed_ms": 375,
+        "verdict": "END",
+        "model_action": "plot",
+        "rule": "missing",
+        "candidates": [],
+        "guard": "存在缺失记录，先补证。"
+      },
+      "match": true
+    },
+    {
+      "name": "改期",
+      "text": "测试如期通过。\n项目经理因此决定提前到周五发布，并通知组员参加。",
+      "target": "keep",
+      "review": {
+        "action": "keep",
+        "calls": 1,
+        "model": "novel-review-local:latest",
+        "line": 2,
+        "quote": "项目经理因此决定提前到周五发布，并通知组员参加。",
+        "reason": "项目经理因此决定提前到周五发布，并通知组员参加，这促使了后续行动的明确邀请。",
+        "sha256": "fb77c0c5d46fcd75011026e57b45cadb651aa6416a6e2fa6b19566098278baab",
+        "elapsed_ms": 391,
+        "verdict": "NEW",
+        "model_action": "keep",
+        "rule": "keep",
+        "candidates": [
+          {
+            "line": 2,
+            "text": "项目经理因此决定提前到周五发布，并通知组员参加。"
+          }
+        ]
+      },
+      "match": true
+    }
+  ]
+}
