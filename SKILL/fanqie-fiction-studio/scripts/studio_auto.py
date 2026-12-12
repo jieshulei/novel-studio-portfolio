@@ -89,11 +89,11 @@ def build_prompt(action: dict, *, frozen_input=False, reported=None) -> str:
     return "\n\n".join(sections)
 
 
-def run_codex(prompt: str, response: Path, effort: str, timeout: int) -> None:
+def run_codex(prompt: str, response: Path, effort: str, timeout: int, *, model=MODEL, executable=None) -> None:
     command = [
-        locate_codex(), "exec", "--skip-git-repo-check", "--ephemeral",
+        executable or locate_codex(), "exec", "--skip-git-repo-check", "--ephemeral",
         "--ignore-user-config", "--sandbox", "read-only",
-        "--model", MODEL, "--color", "never", "--cd", str(response.parent),
+        "--model", model, "--color", "never", "--cd", str(response.parent),
         "-c", 'approval_policy="never"', "-c", 'web_search="disabled"',
         "-c", f'model_reasoning_effort="{effort}"',
     ]
@@ -111,7 +111,9 @@ def run_codex(prompt: str, response: Path, effort: str, timeout: int) -> None:
         raise CodexError(f"无法启动 Codex CLI（{error.strerror}）。") from error
     if result.returncode:
         diagnostics = result.stderr.decode("utf-8", errors="replace").lower()
-        if any(word in diagnostics for word in ("rate limit", "usage limit", "quota", "429")):
+        if "model is not supported" in diagnostics:
+            detail = "当前 CLI 与账号不支持该模型"
+        elif any(word in diagnostics for word in ("rate limit", "usage limit", "quota", "429")):
             detail = "命中模型额度或速率限制"
         elif any(word in diagnostics for word in ("login", "authentication", "unauthorized", "401")):
             detail = "CLI 登录或认证失败"

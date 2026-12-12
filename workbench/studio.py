@@ -11,6 +11,8 @@ import unit_continuity as memory
 import studio_auto
 import task_inputs
 import reviewer
+import recall
+import desk
 
 CASE = CORE/'interview/writing_case'
 def read(p):
@@ -18,6 +20,20 @@ def read(p):
 
 def load(p):
     return json.loads(read(p))
+
+def recall_demo(query,cutoff):
+    entries=recall.demo_entries()
+    unrestricted=recall.Index(entries,cutoff,'all').search(query)
+    skipped=[dict(chapter=d.entry.number,file=d.entry.file.name,
+                  reason='后文' if d.entry.number>cutoff else
+                  {'retired':'旧稿','candidate':'其他候选','plan':'计划'}[d.entry.status])
+             for d in unrestricted if d.entry.status!='current' or d.entry.number>cutoff]
+    index=recall.Index(entries,cutoff)
+    if not index.search(query):
+        return dict(query=query,cutoff=cutoff,verified=False,excerpts=[],skipped=skipped)
+    with tempfile.TemporaryDirectory() as tmp:
+        result=recall.package(index,query,Path(tmp)/'task')
+    return dict(result,skipped=skipped)
 
 def snapshot(folder):
     report = load(folder/'report.json')
@@ -34,13 +50,19 @@ def snapshot(folder):
     material = {k:read(CASE/(k+'.md')).split('\n',1)[1].strip() for k in stages}
     return dict(report=report,auto=auto,material=material,raw=load(folder/'fixtures/handoff-2.json'),
                 trials=[load(ROOT/name) for name in ('development.json','holdout.json')],
+                history=[recall_demo(q,i) for q in ('旧目录第七页在哪里','收音机修好后店主答应了什么','一箱录音带','备用钥匙要交还给谁') for i in range(1,5)],
                 reference=read(CASE/'research.md').split('# 另外一条')[0].strip(),
                 lesson=read(folder/'05-candidate-lessons.md').splitlines()[-1])
 
-def render(data):
-    payload=json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')
-    html=read(ROOT/'view.html').replace('/*DATA*/',payload).replace('/*UI*/',read(ROOT/'ui.js')).replace('/*REVIEW*/',read(ROOT/'review.js'))
-    (ROOT/'index.html').write_text(html,encoding='utf-8')
+def render(data,book=None,output=None):
+    if book is None:
+        book=load(ROOT/'book-example.json')
+    payload=json.dumps(dict(data,book=book),ensure_ascii=False).replace('<',r'\u003c')
+    html=read(ROOT/'view.html')
+    for marker,name in [('/*UI*/','ui.js'),('/*REVIEW*/','review.js'),('/*RECALL*/','recall.js'),
+                        ('/*DESKCSS*/','desk.css'),('/*DESKJS*/','desk.js'),('<!--DESK-->','desk.html')]:
+        html=html.replace(marker,read(ROOT/name))
+    (output or ROOT/'index.html').write_text(html.replace('/*DATA*/',payload),encoding='utf-8')
 
 def merge(prior,lines,claim):
     raw=load(CORE/'interview/fixtures/continuity/handoff-2.json')
@@ -178,7 +200,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
             obj=json.loads(self.rfile.read(size))
             with tempfile.TemporaryDirectory() as tmp:
-                if self.path=='/diagnose' and self.server.review_port:
+                if self.path=='/recall' and type(obj.get('cutoff')) is int and 1<=obj['cutoff']<=4:
+                    result=recall_demo(obj['query'],obj['cutoff'])
+                elif self.path=='/diagnose' and self.server.review_port:
                     result=diagnose(Path(tmp),obj['text'],self.server.review_port,self.server.model)
                 elif self.path=='/merge':
                     lines=obj['text'].splitlines()

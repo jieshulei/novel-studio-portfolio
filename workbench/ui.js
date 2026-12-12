@@ -1,5 +1,5 @@
 let data=DATA,page=0,historyLog=[],epoch=0;
-const $=id=>document.getElementById(id),live=!!document.querySelector('meta[name=local-api]'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['创作回放','跨章记忆','人工分流','项目实测','模型审读'];
+const $=id=>document.getElementById(id),live=!!document.querySelector('meta[name=local-api]'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['创作回放','跨章记忆','人工分流','项目实测','模型审读','原文回查'];
 $('mode').textContent=live?'本机 Python · 可重新执行':'离线快照 · 可交互回放';
 const button=(name,n)=>'<button class="primary" onclick="go('+n+')">'+name+'　→</button>';
 const grid=(a,b)=>'<div class="grid"><div class="paper">'+a+'</div><aside>'+b+'</aside></div>';
@@ -19,7 +19,7 @@ function go(n){
  epoch++;page=n;$('status').textContent='';
  document.querySelector('nav').innerHTML=names.map((x,i)=>'<button class="'+(i===n?'active':'')+'" aria-pressed="'+(i===n)+'" onclick="go('+i+')">'+x+'</button>').join('');
  const {material:m,auto:a,report:r,raw}=data,o=r.same_omission,item=o.item;
- if(n===4)reviewPage();
+ if(n===4)reviewPage(); if(n===5)recallPage();
  if(n===0){
  const story=t=>esc(t).replaceAll('- ','');
  $('screen').innerHTML=grid(

@@ -1,0 +1,26 @@
+<header id="mast">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#1c3946"/><path fill="#edc888" d="M6 9l10 3v17L6 25zm13 3 11-4v17l-11 4z"/><path fill="#fbfbf8" d="M10 6l8 4 9-5-9 13z"/></svg>Novel Studio</div>
+<div class="switch"><button id="bookTab" class="active">创作空间</button><button id="labTab">实验室</button></div>
+<div class="end"><small id="mode"></small><button id="panelToggle" hidden>审读</button><button id="exportDoc">导出正文 ↓</button></div></header>
+<dialog id="caseDialog" aria-labelledby="caseTitle">
+<form method="dialog"><button aria-label="关闭案例">关闭</button></form>
+<small>听风修理店　/　留一段　·　已保存的模型记录</small>
+<h2 id="caseTitle">为什么找到了原文，还会写错？</h2>
+<p id="caseDecision"></p>
+<section><strong>第一次审读 · 漏判</strong><p id="caseBefore"></p><button id="viewOld">定位初稿原段</button></section>
+<section><strong>加入作者决定后 · 要求返修</strong><p id="caseAfter"></p><button id="viewNew">定位修订原段</button></section>
+<p>两次审读使用同一份初稿。复核同意保留修订稿，最终采用权仍在作者。这里只验证了一个冲突，没有测量读者偏好。</p>
+</dialog>
+<div id="desk">
+<section id="library"><div class="bookrow"><div class="cover"><svg viewBox="0 0 50 65" aria-hidden="true"><path d="M4 48h43M11 22l30-15M9 23h32v21H9zM29 27h8v3h-8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="33" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="33" cy="37" r="3"/><path d="M6 54h38M15 58h21" stroke="currentColor"/></svg></div>
+<div><h2>听风修理店</h2><small>独立试写 · 市井生活</small></div></div>
+<h3>章节目录</h3><div id="tree"></div>
+<h3>创作资料</h3><button data-tab="委托">▤　创作委托</button><button data-tab="前情">▱　历史依据</button><button id="searchBtn">⌕　原文回查</button>
+<div class="bottom"><button id="processBtn">◷　查看执行记录</button><small>独立候选 · 正式书未改动</small></div></section>
+<section id="manuscript">
+<div id="docbar"><button id="menuBtn" class="plain" aria-label="章节目录">☰</button><select id="version" aria-label="选择稿次"></select>
+<button class="push plain" id="minus" aria-label="缩小字体">A−</button><button class="plain" id="plus" aria-label="放大字体">A+</button><button class="plain" id="focus">专注</button><button id="edit" class="primary">编辑副本</button></div>
+<div id="reading"><div id="page"><div class="label" id="eyebrow"></div><h1 id="title"></h1><div id="bodycopy"></div></div></div>
+<div id="footbar"><span id="wordcount"></span><span id="copyState"></span><span id="draftState"></span></div>
+</section>
+<section id="inspector"><div class="subbar" id="tabs"></div><div id="inspect"></div></section></div>
