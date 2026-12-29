@@ -90,8 +90,17 @@ def named_section(path, name, *, prefix=False):
 
 
 def choose_book_prose(book, override):
-    read = book / "READ.md"
+    import book_scope
+    active = [c for c in book_scope.routes().values() if c["active"] and c["root"] == book]
+    read = book / (active[0]["entry"] if active else "READ.md")
     source = lines(read)
+    if active:
+        # A registered edition has a single explicit source. The folder name
+        # may itself contain 对照. Never infer facts from an old HANDOFF.
+        path = book_scope.pointer(active[0], "当前连读")
+        if override and override != path:
+            raise ValueError("显式稿件与本书当前连读指针冲突")
+        return path, chapter_ranges(lines(path)), None, {}
     lead_end = next((idx for idx, line in enumerate(source) if HEADING.match(line)), len(source))
     candidates = {}
     for line in source[:lead_end]:
@@ -151,7 +160,36 @@ def parse_extras(values, book, prose, split):
             raise ValueError(f"原段并非 READ 列出的当前版本：{path}")
 
 
+def covered_prior(book, extras):
+    """Only a complete, matching chapter of the verified prior can replace an auto-selection."""
+    if not book:
+        return {}
+    import book_scope
+    from unit_delivery import history
+    for c in book_scope.routes().values():
+        if not c["active"] or book != c["root"] or not c["series"].is_dir():
+            continue
+        prior = [task_inputs.parse_input(x) for x in extras if x.startswith("prior=")]
+        if not prior:
+            return {}
+        last = history(c["series"])
+        if not last:
+            return {}
+        root, receipt, _ = last
+        result = {}
+        for record, text in prior:
+            if (Path(record["path"]) != root/"candidate.md" or not record["whole_file"]
+                    or record["file_sha256"] != receipt["files"]["candidate.md"]):
+                continue
+            source = text.splitlines()
+            for n, (start, end) in chapter_ranges(source).items():
+                result[n] = source[start-1:chapter_end(source,start,end)]
+        return result
+    return {}
+
+
 def select(args):
+    import book_scope
     book = args.book.resolve(strict=True) if args.book else None
     prose = args.prose.resolve(strict=True) if args.prose else None
     inputs, reasons, materials = [], [], []
@@ -173,7 +211,7 @@ def select(args):
         for path, pattern, role in (
             (current, "下一单元", "authority"), (handoff, "当前未兑与停止点", "facts")
         ):
-            if not path.is_file():
+            if not path.is_file() or (not read_selection and book_scope.managed(book)):
                 continue
             marked = {int(value) for value in re.findall(r"停在\s*第?\s*(\d{1,5})(?!\d)", "\n".join(lines(path)))}
             if marked and ranges and marked != {max(ranges)}:
@@ -195,6 +233,7 @@ def select(args):
                 raise ValueError("所选章节不在实际承接范围内。")
             source = lines(prose)
             selected = list(dict.fromkeys([stop, *args.previous]))
+            supplied = covered_prior(book, args.input)
             for chapter in selected:
                 start, end = ranges[chapter]
                 end = chapter_end(source, start, end)
@@ -205,6 +244,10 @@ def select(args):
                     if source[start - 1:end] != split_lines[:split_end]:
                         raise ValueError(f"第 {chapter:03d} 章的连读稿与 READ 所列分章原文不同。")
                     add("authority", selector(book / "READ.md", row, row), f"第 {chapter:03d} 章的现行分章版本依据。")
+                if chapter in supplied:
+                    if source[start-1:end] != supplied[chapter]:
+                        raise ValueError(f"第 {chapter} 章与上一单元原文冲突，请先核对版本。")
+                    continue
                 reason = "连续承接实际停笔原文。" if chapter == stop else "人工指定的既往章节，供人物回归或事件呼应。"
                 add("prior", selector(prose, start, end), reason)
     elif args.stop_at or args.previous:
@@ -226,6 +269,10 @@ def select(args):
             add("method", excerpt, reason)
 
     catalog = args.catalog
+    if not catalog and book:
+        import scene_recall
+        catalog = next((scene_recall.catalog(c) for c in book_scope.routes().values()
+                        if c['root']==book and c['active'] and c.get('materials')),None)
     if not catalog and book and (book / "RESEARCH_NOTES" / "materials.json").is_file():
         catalog = book / "RESEARCH_NOTES" / "materials.json"
     if args.material and not catalog:
@@ -250,9 +297,15 @@ def select(args):
 
 
 def prepare(args):
-    task_inputs.source_record(str(args.task), "task")
+    _,task_text=task_inputs.source_record(str(args.task), "task")
     inputs, reasons, catalog, materials, suggestions = select(args)
     report = {"ok": True, "selected": reasons, "catalog_suggestions": suggestions}
+    if args.book and not (args.material or args.tag or args.catalog):
+        import scene_recall
+        if catalog and not catalog.is_file():
+            report["catalog_notice"] = f"未带选材目录，未自动建议。必要时回原书核实：{catalog}"
+        else:
+            report["catalog_suggestions"] = scene_recall.task_suggestions(args.book.resolve(),task_text)
     if args.output:
         result = task_inputs.build(argparse.Namespace(task=args.task, skill=SKILL / "SKILL.md", input=inputs,
                                                       lesson=[], ledger=None, catalog=catalog, material=materials,

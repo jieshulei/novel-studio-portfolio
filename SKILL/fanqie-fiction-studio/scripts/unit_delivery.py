@@ -42,7 +42,9 @@ def validate_destination(root):
             if not any(relative[:len(folder)] == folder and len(relative) > len(folder) for folder in CANDIDATE_ROOTS):
                 raise StudioError("正式书的接回序列须另存到该书候选或审读目录下的独立子目录。")
         if parent == "codex_workspaces" and child == "novels":
-            raise StudioError("旧小说目录仅作为只读来源，请另选本轮独立候选目录。")
+            relative = parts[index + 2:]
+            if len(relative) < 3 or relative[:2] != ("sample-book", "drafts"):
+                raise StudioError("旧小说目录仅作为只读来源，已恢复的示例书仅可接回本书 drafts 的独立子目录。")
 
 
 def handoff_fields(text):
@@ -190,7 +192,11 @@ def receive(root, unit, pack, prose, review, handoff, writer, reviewer, label=No
         if unit != last_number + 1:
             raise StudioError(f"下一个交接单元应为 {last_number + 1}。")
 
-        _, input_records, input_changes = checked_evidence(read["input.md"][1], "writer_input")
+        task_body, input_records, input_changes = checked_evidence(read["input.md"][1], "writer_input")
+        import book_scope
+        if book_scope.managed(root) or book_scope.managed(pack):
+            book_scope.check(book_scope.task_id(task_body), series=root,
+                             outputs=sources.values(), sources=input_records)
         _, input_receipt = decode_receipt(read["input.md"][1].replace("\r\n", "\n").replace("\r", "\n"))
         expected_continuity = continuity["previous"] if continuity is not None else None
         if input_receipt.get("continuity") != expected_continuity:

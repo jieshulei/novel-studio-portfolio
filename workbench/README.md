@@ -8,7 +8,7 @@
 
 ## 可选的真实模型试写
 
-Windows 双击 `Write.cmd` 并选择 Y。需要 Python 3.10+ 和已登录、能调用 gpt-6.2-sol 的 Codex CLI。会向模型提交试写委托、所选前情、作者决定和阶段内容，使用账号额度。普通阅读、Start.cmd 和实验室的固定回放不会启动这次写作。
+Windows 双击 `Write.cmd` 并选择 Y。需要 Python 3.10+ 和已登录、能调用 gpt-6.3-astra 的 Codex CLI。会向模型提交试写委托、所选前情、作者决定和阶段内容，使用账号额度。普通阅读、Start.cmd 和实验室的固定回放不会启动这次写作。
 
 ```bash
 python -B -X utf8 workbench/compose.py workbench/work/sample-01 --preview

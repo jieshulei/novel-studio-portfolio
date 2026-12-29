@@ -19,7 +19,7 @@ from studio_run import (
 )
 
 
-MODEL = "gpt-6.2-sol"
+MODEL = "gpt-6.3-astra"
 EFFORT = {"plan": "medium", "draft": "low", "review": "medium",
           "revision": "low", "final-review": "medium"}
 TERMINAL = {"candidate_ready", "unresolved"}

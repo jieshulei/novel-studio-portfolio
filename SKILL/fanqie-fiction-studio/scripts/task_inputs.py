@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -26,7 +27,7 @@ def sha(raw: bytes) -> str:
 
 
 def source_record(selector: str, role: str) -> tuple[dict, str]:
-    match = re.fullmatch(r"(.+)#L(\d+)-L(\d+)", selector)
+    match = re.fullmatch(r"(.+)#L(\d+)-L(\d+)(?::P(\d+)-(\d+))?", selector)
     path = Path(match[1] if match else selector).resolve()
     raw = path.read_bytes()
     text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
@@ -35,7 +36,21 @@ def source_record(selector: str, role: str) -> tuple[dict, str]:
     if not lines or start < 1 or end < start or end > len(lines):
         raise ValueError(f"invalid_or_empty_range:{path}:{start}-{end}")
     selected = "".join(lines[start - 1:end])
-    return {"role": role, "path": str(path), "start": start, "end": end,
+    extra = {}
+    if match and match[4]:
+        if path.suffix.lower() != ".jsonl" or start != end or role not in {"research","voice"}:
+            raise ValueError("paragraphs_require_one_research_chapter")
+        lo, hi = int(match[4]), int(match[5])
+        content = json.loads(selected)["content"]
+        # One downloaded chapter per row. Use numbered, non-empty HTML paragraphs.
+        ps = [html.unescape(re.sub(r"<[^>]*>", "", m)).strip()
+              for m in re.findall(r"<p\b[^>]*>(.*?)</p>", content, re.I | re.S)]
+        ps = [p for p in ps if p]
+        if not 1 <= lo <= hi <= len(ps):
+            raise ValueError("invalid_chapter_paragraph_span")
+        selected = "\n\n".join(ps[lo-1:hi]) + "\n"
+        extra["paragraphs"] = f":P{lo}-{hi}"
+    return {**extra, "role": role, "path": str(path), "start": start, "end": end,
             "whole_file": match is None, "file_sha256": sha(raw),
             "selected_sha256": sha(selected.encode("utf-8"))}, selected
 
@@ -117,6 +132,7 @@ def compact_inputs(items: list) -> list:
         else:
             covering = [j for j, (other, _) in enumerate(items) if j != i and "material_id" not in other
                         and other["path"] == record["path"] and other["role"] == record["role"]
+                        and other.get("paragraphs") == record.get("paragraphs")
                         and other["start"] <= record["start"] and other["end"] >= record["end"]
                         and (not record["whole_file"] or other["whole_file"])]
             if any(items[j][0]["start"] < record["start"] or items[j][0]["end"] > record["end"]
@@ -165,6 +181,37 @@ def stage_prompts_digest(prompts) -> str:
     return sha(json.dumps(prompts, ensure_ascii=False, sort_keys=True).encode("utf-8"))
 
 
+def readable_body(text: str) -> str:
+    """Only remove a well-formed, bound machine footer. Keep all editorial text."""
+    if MARKER not in text:
+        return text
+    body, receipt = decode_receipt(text)
+    if sha(body.encode("utf-8")) != receipt["body_sha256"]:
+        raise ValueError("artifact_body_changed")
+    return body
+
+
+def show(args):
+    text = args.artifact.read_text(encoding="utf-8-sig")
+    if MARKER not in text:
+        raise ValueError("receipt_missing")
+    body = readable_body(text)
+    lines = body.splitlines(keepends=True)
+    first = args.start - 1
+    if not 0 <= first < len(lines):
+        raise ValueError("invalid_start")
+    size = end = 0
+    for end in range(first, len(lines)):
+        if end > first and size + len(lines[end]) > 7300:
+            break
+        size += len(lines[end])
+    else:
+        end = len(lines)
+    print(f"L{first+1}—{end} / {len(lines)} · " + (f"未完，接 --start {end+1}" if end < len(lines) else "末页"))
+    print("".join(lines[first:end]), end="")
+    print("\n【本页结束】")
+
+
 def build(args: argparse.Namespace, *, handoff_view=None) -> dict:
     if args.output.exists():
         raise ValueError("output_exists; preserve issued input and use the owner's existing archive/update procedure")
@@ -178,6 +225,10 @@ def build(args: argparse.Namespace, *, handoff_view=None) -> dict:
         method_text = definition["method"]
         stage_prompts = validate_stage_prompts(definition.get("prompts"))
     records_and_text = [source_record(str(args.task), "task"), (method, method_text)]
+    import book_scope
+    note = book_scope.writer_note(records_and_text[0][1], args.output)
+    if note:
+        records_and_text.append(source_record(note, "lesson"))
     records_and_text += [parse_input(value) for value in args.input]
     records_and_text += [lesson_record(args.ledger, lesson) for lesson in args.lesson]
     if args.material and not args.catalog:
@@ -193,6 +244,7 @@ def build(args: argparse.Namespace, *, handoff_view=None) -> dict:
             records_and_text.append((source, prose))
     records_and_text = compact_inputs(records_and_text)
     records = [record for record, _ in records_and_text]
+    book_scope.check_pack(records_and_text[0][1], records, args.output)
     if any(args.output.resolve() == Path(record["path"]) for record in records):
         raise ValueError("output_must_not_be_source")
     body = ("# 本次写作输入\n\n"
@@ -217,7 +269,7 @@ def build(args: argparse.Namespace, *, handoff_view=None) -> dict:
                         "pending_payoffs 内列出待兑现原文、标识及各自的来源版本。\n\n"
                         + json.dumps(handoff, ensure_ascii=False, indent=2) + "\n")
         location = ("材料 " + record["material_id"] if "material_id" in record
-                    else f"L{record['start']}—L{record['end']}")
+                    else f"L{record['start']}—L{record['end']}{record.get('paragraphs', '')}")
         source = Path(record["path"]).name if stage_prompts is not None else record["path"]
         body += (f"\n## 输入 {number}｜{record['role']}\n\n"
                  f"来源：{source}，{location}。\n\n"
@@ -275,7 +327,7 @@ def check_content(text: str) -> dict:
             else:
                 selector = old["path"]
                 if not old["whole_file"]:
-                    selector += f"#L{old['start']}-L{old['end']}"
+                    selector += f"#L{old['start']}-L{old['end']}{old.get('paragraphs', '')}"
                 now, _ = source_record(selector, old["role"])
         except (OSError, UnicodeError, ValueError) as error:
             stale.append({"path": old["path"], "role": old["role"], "reason": str(error)})
@@ -316,8 +368,14 @@ def main() -> int:
     command.add_argument("--kind", choices=sorted(MATERIAL_KINDS))
     command.add_argument("--tag", action="append", default=[], help="Exact tag; repeated tags must all match")
     command.set_defaults(handler=recall)
+    command = commands.add_parser("show", help="Read bound human text in pages without the machine footer")
+    command.add_argument("artifact", type=Path)
+    command.add_argument("--start",type=int,default=1)
     args = parser.parse_args()
     try:
+        if args.command=="show":
+            show(args)
+            return 0
         result = args.handler(args)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["ok"] else 2

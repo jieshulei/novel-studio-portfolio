@@ -123,7 +123,7 @@ class StudioAutoTest(unittest.TestCase):
         def fake_process(command, **options):
             self.assertEqual(command[:2], ["test-codex", "exec"])
             self.assertEqual(command[command.index("--sandbox") + 1], "read-only")
-            self.assertEqual(command[command.index("--model") + 1], "gpt-6.2-sol")
+            self.assertEqual(command[command.index("--model") + 1], "gpt-6.3-astra")
             self.assertIn('model_reasoning_effort="low"', command)
             self.assertIn("--ephemeral", command)
             self.assertIn("--ignore-user-config", command)
