@@ -106,7 +106,8 @@ def verify(tmp):
             rejects(lambda:build(area/'changed.md'),"material_evidence_changed")
         finally:
             source.write_bytes(original)
-        print(key, "OK · scoped input, evidence, stale source, cross-book rejection, receipt")
+        expect(ti.check_content(pack.read_text(encoding='utf8'))['ok'], "restored source")
+        print(key, "· 本书选段已绑定，拒绝其他书的序列与前情，拒绝换版原段，恢复后通过")
 
     put(tmp/'随身书架'/'书目.json',catalog)
     def query(*args):
@@ -126,6 +127,24 @@ def verify(tmp):
     with contextlib.redirect_stdout(io.StringIO()):
         rejects(lambda:start.verify(c,dict(catalog[first],receipt='old'),scope.pointer(c,'当前连读'),
              facts,ud.history(c['series'])),"未同步")
+    # Exercise the actual resume command. No in-memory patch can mask stale disk state.
+    shelf = tmp / '随身书架' / '书目.json'
+    original = shelf.read_bytes()
+    put(shelf, {**catalog, first: dict(catalog[first], receipt="old")})
+    try:
+        try:
+            query(first, '--备写')
+        except subprocess.CalledProcessError as error:
+            expect('未同步' in error.output and '【案例结束】' not in error.output,
+                   'wrong rejection or evidence exposed before verification')
+        else:
+            raise AssertionError("stale receipt reached the next task")
+        expect(ud.history(c['series'])[2] == catalog[first]['receipt'], "receipt changed")
+        print("中断模拟 · 书架回执落后，接手进程拒绝备写，已接回记录不变")
+    finally:
+        shelf.write_bytes(original)
+    expect('【案例结束】' in query(first, '--备写'), 'resume after synchronization')
+    print("恢复 · 对齐回执后，新进程能再次选材")
     print("PASS · disposable fixtures only. No live AI review, network or publication.")
 
 

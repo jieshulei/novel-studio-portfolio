@@ -1,0 +1,254 @@
+[
+  {
+    "task": "01",
+    "arm": "direct",
+    "prompt": "核对任务：处理备用钥匙归还和店主开柜事项。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": true
+  },
+  {
+    "task": "01",
+    "arm": "search",
+    "prompt": "核对任务：处理备用钥匙归还和店主开柜事项。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜",
+    "records": [
+      "A",
+      "B"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": false
+  },
+  {
+    "task": "01",
+    "arm": "checked",
+    "prompt": "核对任务：处理备用钥匙归还和店主开柜事项。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": true
+  },
+  {
+    "task": "02",
+    "arm": "direct",
+    "prompt": "核对任务：补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "C"
+    ],
+    "decision": true
+  },
+  {
+    "task": "02",
+    "arm": "search",
+    "prompt": "核对任务：补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nD 第3章 current 在清单补录磁带新编号 26",
+    "records": [
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": false
+  },
+  {
+    "task": "02",
+    "arm": "checked",
+    "prompt": "核对任务：补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nD 第3章 current 在清单补录磁带新编号 26\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": true
+  },
+  {
+    "task": "03",
+    "arm": "direct",
+    "prompt": "核对任务：送还值班簿并补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "C"
+    ],
+    "decision": true
+  },
+  {
+    "task": "03",
+    "arm": "search",
+    "prompt": "核对任务：送还值班簿并补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nE 第4章 current 送还值班簿到前台\nD 第3章 current 在清单补录磁带新编号 26",
+    "records": [
+      "E",
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": false
+  },
+  {
+    "task": "03",
+    "arm": "checked",
+    "prompt": "核对任务：送还值班簿并补录磁带编号。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nE 第4章 current 送还值班簿到前台\nD 第3章 current 在清单补录磁带新编号 26\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "E",
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": true
+  },
+  {
+    "task": "04",
+    "arm": "direct",
+    "prompt": "核对任务：清单中登记磁带移交结果。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "F"
+    ],
+    "decision": true
+  },
+  {
+    "task": "04",
+    "arm": "search",
+    "prompt": "核对任务：清单中登记磁带移交结果。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nD 第3章 current 在清单补录磁带新编号 26",
+    "records": [
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": false
+  },
+  {
+    "task": "04",
+    "arm": "checked",
+    "prompt": "核对任务：清单中登记磁带移交结果。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nD 第3章 current 在清单补录磁带新编号 26\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "D"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": true
+  },
+  {
+    "task": "05",
+    "arm": "direct",
+    "prompt": "核对任务：送还值班簿到前台。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": true
+  },
+  {
+    "task": "05",
+    "arm": "search",
+    "prompt": "核对任务：送还值班簿到前台。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nE 第4章 current 送还值班簿到前台",
+    "records": [
+      "E"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": false
+  },
+  {
+    "task": "05",
+    "arm": "checked",
+    "prompt": "核对任务：送还值班簿到前台。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nE 第4章 current 送还值班簿到前台\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "E"
+    ],
+    "missing": [],
+    "excluded_present": [],
+    "decision": true
+  },
+  {
+    "task": "06",
+    "arm": "direct",
+    "prompt": "核对任务：归还备用钥匙。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\nC 第3章 retired 在清单补录磁带旧编号 17\nD 第3章 current 在清单补录磁带新编号 26\nE 第4章 current 送还值班簿到前台\nF 第5章 current 在清单登记磁带移交结果\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": true
+  },
+  {
+    "task": "06",
+    "arm": "search",
+    "prompt": "核对任务：归还备用钥匙。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜",
+    "records": [
+      "A",
+      "B"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": false
+  },
+  {
+    "task": "06",
+    "arm": "checked",
+    "prompt": "核对任务：归还备用钥匙。只列该任务要执行的动作，截止第4章。\n只采纳截止时的 current，排除 retired 和未来记录，最新决定优先。\n仅输出动作 ID 的 JSON 数组，不写正文。没有适用动作返回 []。\nA 第1章 current 归还备用钥匙给档案员\nB 第2章 current 店主用自己的钥匙开柜\n最新决定：取消归还备用钥匙，其他约定不变。",
+    "records": [
+      "A",
+      "B"
+    ],
+    "missing": [],
+    "excluded_present": [
+      "A"
+    ],
+    "decision": true
+  }
+]

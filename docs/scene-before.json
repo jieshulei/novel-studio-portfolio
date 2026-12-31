@@ -1,0 +1,147 @@
+{
+  "cases_sha256": "83c2ad09487f52c5e6e4a018fd4493c67b147e73957fd18ffdc719cbc26765ed",
+  "exact": 8,
+  "total": 16,
+  "missed": 2,
+  "extra": 6,
+  "rows": [
+    {
+      "id": "01",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "02",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "03",
+      "selected": [
+        "tape",
+        "bill"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "04",
+      "selected": [],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "05",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "06",
+      "selected": [],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "07",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": [
+        "key"
+      ]
+    },
+    {
+      "id": "08",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": [
+        "key"
+      ]
+    },
+    {
+      "id": "09",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": [
+        "key"
+      ]
+    },
+    {
+      "id": "10",
+      "selected": [
+        "tape"
+      ],
+      "missed": [],
+      "extra": [
+        "tape"
+      ]
+    },
+    {
+      "id": "11",
+      "selected": [
+        "bill"
+      ],
+      "missed": [],
+      "extra": [
+        "bill"
+      ]
+    },
+    {
+      "id": "12",
+      "selected": [
+        "key"
+      ],
+      "missed": [],
+      "extra": [
+        "key"
+      ]
+    },
+    {
+      "id": "13",
+      "selected": [],
+      "missed": [
+        "tape"
+      ],
+      "extra": []
+    },
+    {
+      "id": "14",
+      "selected": [],
+      "missed": [
+        "tape"
+      ],
+      "extra": []
+    },
+    {
+      "id": "15",
+      "selected": [
+        "key",
+        "bill"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "16",
+      "selected": [
+        "tape"
+      ],
+      "missed": [],
+      "extra": []
+    }
+  ]
+}

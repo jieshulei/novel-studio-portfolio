@@ -76,7 +76,14 @@ button,select,textarea,input{font:inherit}button{font-weight:500;transition:back
 #caseDialog form{float:right}
 #caseDialog h2{font-size:21px;margin:10px 0}
 #caseDialog section{margin:14px 0;background:#f8efe4;border-left:3px solid #bf7430;padding:12px 16px}
-#caseDialog section+section{background:#ebf4ef;border-color:#19735e}
+#caseDialog #fixedCase{background:#ebf4ef;border-color:#19735e}
+#caseStart{color:#115e50;background:#eaf4ef;border:1px solid #c2dbd3;padding:9px 13px;margin:0 0 20px;border-radius:7px;text-align:left;font:600 14px/1.5 system-ui}
+#caseStart:hover{background:#dbeee6}
+#caseDialog .sourceLine{font-size:14px;color:#465967;border-left:3px solid #94aab3;padding-left:14px}
+#caseDialog .decisionSwitch{display:flex;align-items:center;gap:9px;font-weight:bold;color:#115e50;cursor:pointer;min-height:40px}
+#withDecision{width:18px;height:18px;accent-color:#126553;flex:none}
+#caseDialog small{color:#506374}
+#caseDialog small a{color:#106051;white-space:nowrap}
 #caseDialog p{margin:7px 0 10px}
 #caseDialog button{font-size:14px;padding:6px 12px}
 #bodycopy .caseTarget{background:#fff0cf;outline:4px solid #fff0cf}

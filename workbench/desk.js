@@ -23,7 +23,8 @@ function saveEdit(){
  if(!editing)return;
  const key=draftKey(),body=$('bodycopy').innerText;
  drafts.set(key,body);
- try{localStorage.setItem(key,body);$('copyState').textContent='副本已存此浏览器 · 建议导出'}catch{$('copyState').textContent='仅当前页面保留 · 请导出'}
+ if(hosted)$('copyState').textContent='仅当前页面保留 · 刷新前请导出';
+ else try{localStorage.setItem(key,body);$('copyState').textContent='副本已存此浏览器 · 建议导出'}catch{$('copyState').textContent='仅当前页面保留 · 请导出'}
  updateCount()
 }
 function leaveEdit(){if(editing){saveEdit();editing=false}}
@@ -64,13 +65,14 @@ function renderDoc(){
  $('eyebrow').textContent='听风修理店　/　第 '+(current+1)+' 章';
  $('title').textContent=current===4?v.name:chapters[current];
  $('edit').hidden=current!==4;
+ $('caseStart').hidden=editing || current!==4 || !$('caseBtn');
  $('edit').textContent=editing?'返回原稿':'编辑副本';
  $('bodycopy').contentEditable=editing?'true':'false';
  if(editing){
   let old=drafts.get(draftKey());
-  if(old===undefined)try{old=localStorage.getItem(draftKey())}catch{}
+  if(!hosted && old===undefined)try{old=localStorage.getItem(draftKey())}catch{}
   $('bodycopy').innerText=old??docText();
-  $('copyState').textContent='编辑副本 · 不会覆盖原稿';
+  $('copyState').textContent=hosted?'编辑副本 · 刷新后清空':'编辑副本 · 不会覆盖原稿';
   $('bodycopy').focus()
  }else{
   $('bodycopy').innerHTML=docText().split('\n').filter(x=>x.trim()).map(x=>'<p>'+esc(x.replace(/^- /,''))+'</p>').join('');
@@ -114,11 +116,24 @@ if(jobs.recall && jobs.checked && jobs.recall.stages.draft===jobs.checked.stages
  const before=jobs.recall.stages.draft,after=jobs.checked.stages.revision;
  const sample=(s)=>s.split('\n').find(line=>line.includes('店主从腰间解下一串钥匙'));
  if(sample(before)&&sample(after)){
-  const dialog=$('caseDialog'),openCase=()=>dialog.showModal();
+  const dialog=$('caseDialog'),toggle=$('withDecision');
+  const openCase=()=>{dialog.showModal();dialog.scrollTop=0};
+  $('caseStart').onclick=openCase;
   const entry=document.createElement('button');
   entry.id='caseBtn';entry.textContent='审读对照 · 两把钥匙';entry.onclick=openCase;
   $('searchBtn').after(entry);
-  $('caseDecision').textContent='旧章说要归还备用钥匙。后来，'+jobs.checked.decisions.join('')+'店主仍要用自己的钥匙开柜。';
+  $('caseSource').textContent=jobs.recall.sources.split('\n').find(s=>s.includes('备用钥匙'));
+  const showDecision=()=>{
+   $('fixedCase').hidden=!toggle.checked;
+   $('caseDecision').textContent=toggle.checked
+    ? jobs.checked.decisions.join('')+'店主仍要用自己的钥匙开柜。仅修改下面这一段。'
+    : '当时只给了旧章，模型没有看到后来的取消决定。勾选上方选项查看修订。';
+  };
+  toggle.onchange=()=>{
+   showDecision();
+   if(toggle.checked)$('fixedCase').scrollIntoView({block:'nearest'});
+  };
+  showDecision();
   $('caseBefore').textContent=sample(before);
   $('caseAfter').textContent=sample(after);
   for(const [id,key,raw] of [['viewOld','recall',before],['viewNew','checked',after]]){
@@ -129,7 +144,7 @@ if(jobs.recall && jobs.checked && jobs.recall.stages.draft===jobs.checked.stages
     if(target){target.classList.add('caseTarget');target.scrollIntoView({block:'center'})}
    };
   }
-  if(location.hash==='#case') openCase();
+  if(location.hash==='#case' || (hosted && !location.hash)) openCase();
  }
 }
 home();

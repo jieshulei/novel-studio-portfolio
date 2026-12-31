@@ -48,30 +48,9 @@ def checked_file(item):
     return data
 
 def session_config(identity):
-    """Check only local session headers and turn configuration, never content."""
-    name, sep, key = identity.rpartition("@")
-    if not sep or not name or not key:
-        raise ValueError("须使用 模型/档位@实际会话ID")
-    if name.startswith("external/"):
-        return name, key
-    if str(uuid.UUID(key)) != key:
-        raise ValueError("缺少本机会话 ID")
-    sessions = Path.home() / ".codex/sessions"
-    paths = list(sessions.glob("*/*/*/*-" + key + ".jsonl"))
-    if len(paths) != 1:
-        raise ValueError("无法核对本机会话 " + key)
-    configs = set()
-    with paths[0].open(encoding="utf-8") as stream:
-        for row in stream:
-            if '"turn_context"' not in row[:160]:
-                continue
-            record = json.loads(row)
-            if record.get("type") == "turn_context":
-                p = record["payload"]
-                configs.add(str(p.get("model")) + "/" + str(p.get("effort")))
-    if configs != {name}:
-        raise ValueError(f"会话型号或档位与声明不符，须使用配置明确的独立会话。{configs}")
-    return name, key
+    """The portfolio cannot attest real identities or publish to a private shelf."""
+    raise ValueError("独立展示版禁用真实会话核验与正式上架，请用 verify_studio.py 运行虚构案例")
+
 
 def check_roles(key, writer, reviewer):
     expected = json.loads((ROOT/"执笔配置.json").read_text(encoding="utf8"))

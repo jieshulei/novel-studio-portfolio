@@ -1,4 +1,22 @@
-# 公开版验证记录
+# 独立展示版验证记录
+
+从公开版本的 Git 文件快照解压到空目录，在 Windows、Python 3.11.9 无第三方包的虚拟环境中运行以下命令。核心 48 项、交接 24 项、工作台 47 项、书架 9 项，共 128 项通过。多书验证和浏览器验收单独计算。公开版禁用真实会话身份核验和正式上架。书架测试中用于模拟身份的替身只验证流程约束，另有独立测试确保直接请求核验时拒绝并且不读取用户主目录。
+
+```shell
+python -B -X utf8 -m unittest discover -s SKILL/fanqie-fiction-studio/scripts
+python -B -X utf8 -m unittest discover -s interview
+python -B -X utf8 -m unittest discover -s workbench
+python -B -X utf8 -m unittest discover -s 随身书架
+python -B -X utf8 verify_studio.py
+python -B -X utf8 interview/trace_resume.py
+python -B -X utf8 eval_context.py
+```
+
+另用 Playwright 和 Chrome 离线检查 1366、390、320 像素宽度。验证打开对照、切换作者决定、定位两稿、编辑副本入口和「开工」分流失败。窄屏为模拟，未做真机测试或真人首次使用测试。
+
+`python -B -X utf8 workbench/studio.py --build` 在临时目录重建成功。一次逐字段对照仅发现三个交接回执指纹及两处引用变化，对照稿、资料、失败原因和页面逻辑一致。不同运行的回执不能互换，不能用整页文件哈希代替流程验收。参见[本轮实验](LAB.md)。
+
+## 历史公开版验证记录
 
 2026-12-13 在 Windows、Python 3.11.9 的干净环境下复跑[三组测试](../workbench/README.md#工程复验)，核心脚本 48 项、案例与交接 21 项、工作台 45 项，共 114 项。测试验证程序行为和样例记录，不重新调用付费模型，也不评价文学质量。
 

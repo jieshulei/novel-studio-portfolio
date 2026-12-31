@@ -1,11 +1,13 @@
 let data=DATA,page=0,historyLog=[],epoch=0;
 const $=id=>document.getElementById(id),live=!!document.querySelector('meta[name=local-api]'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['创作回放','跨章记忆','人工分流','项目实测','模型审读','原文回查'];
-$('mode').textContent=live?'本机 Python · 可重新执行':'离线快照 · 可交互回放';
+const hosted=!!document.querySelector('meta[name=static-demo]');
+$('mode').textContent=hosted?'静态演示 · 无实时推理':live?'本机 Python · 可重新执行':'离线快照 · 可交互回放';
 const button=(name,n)=>'<button class="primary" onclick="go('+n+')">'+name+'　→</button>';
 const grid=(a,b)=>'<div class="grid"><div class="paper">'+a+'</div><aside>'+b+'</aside></div>';
 const path=arr=>'<div class="path">'+arr.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
 const list=arr=>'<ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
 async function api(url,obj){
+ if(hosted || !live)throw Error('静态页面不调用服务');
  const res=await fetch('/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
  if(!res.ok)throw Error('请求失败');return await res.json()
 }

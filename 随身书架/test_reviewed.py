@@ -9,6 +9,12 @@ import reviewed as r
 from task_inputs import bind_review, build
 
 class ReviewTests(unittest.TestCase):
+    def test_portfolio_rejects_real_identity_checks_without_reading_home(self):
+        with patch.object(Path, "home", side_effect=AssertionError("private home access")):
+            for identity in ("demo/low@00000000-0000-0000-0000-000000000000", "external/demo@one"):
+                with self.assertRaisesRegex(ValueError, "独立展示版禁用"):
+                    r.session_config(identity)
+
     def test_regression_and_restart(self):
         old = [["第一章 旧",["原文"]],["第二章 续",["原文二"]]]
         new = r.parse_text("# 第一章　见面\n\n再见。")

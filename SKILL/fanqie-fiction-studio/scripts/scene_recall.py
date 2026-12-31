@@ -25,18 +25,29 @@ def items(key,c):
 # Only act on positive scene cues. Adjacent short clauses may split subject and verb. Never mine the entire manuscript.
 ADMIN=re.compile(r'字数|章号|章节号|错字|错别字|标点|进度|目录|文件名|排版|格式|书架|批注|回执|停点|版本号|路径|下载|EPUB|分支|同步情况|路程|用时|车程|时间核对|时间线|时间表|距离|票价|时刻表|第几章|哪一章')
 NEG=re.compile(r'不要|不需要|不用|不再|暂不|无需|先不|不必|跳过|略过|禁止|不想写|不写|不谈|不读|不查|不涉及|不考虑|不讨论')
-def rank(key,c,question):
-    clauses=[]
-    for part in re.split(r'[。？！!?；;\n，,]',question):
+def scene_windows(question):
+    """Only join neighboring comma clauses. A discarded clause is a boundary."""
+    previous = ''
+    for part in re.split(r'([。？！!?；;\n，,])', question):
+        if part in ('，', ','):
+            continue
         part=re.sub(r'书架\s*ID\s*[：:]?\s*[a-z0-9-]+','',part)
         part=part.strip().lstrip('#-* ')
-        if not part or ADMIN.search(part) or re.search(r'https?://|#L\d+|\.md\b|[\\/]',part):
+        if not part or part in '。？！!?；;' or ADMIN.search(part) or re.search(r'https?://|#L\d+|\.md\b|[\\/]',part):
+            previous = ''
             continue
-        part=NEG.split(part,1)[0].strip()
-        if part:clauses.append(part)
-    if not clauses:
+        head = NEG.split(part,1)[0].strip()
+        if head:
+            yield head
+            if previous and len(previous) + len(head) <= 48:
+                yield previous + '，' + head
+        previous = head if part == head else ''
+
+
+def rank(key,c,question):
+    windows = list(scene_windows(question))
+    if not windows:
         return []
-    windows=clauses+[a+'，'+b for a,b in zip(clauses,clauses[1:]) if len(a)+len(b)<=48]
     candidates=[]
     for item in items(key,c):
         hits=set()
